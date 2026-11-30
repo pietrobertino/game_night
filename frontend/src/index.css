@@ -62,6 +62,11 @@ a:hover {
     color: inherit;
 }
 
+.search-message {
+    color: var(--gn-accent);
+
+}
+
 /* ---------- HEADER ---------- */
 
 .app-header {
@@ -229,6 +234,58 @@ a:hover {
 .game-card.is-pressing {
     transform: scale(0.98);
     transition: transform 0.1s ease;
+}
+
+/* ---------- SEARCH BAR ---------- */
+
+.search-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.search-bar__input {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid var(--gn-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--gn-text);
+    font-family: var(--gn-font-body);
+    font-weight: 500;
+    font-size: 14px;
+    outline: none;
+}
+
+.search-bar__input::placeholder {
+    color: #8a8986;
+}
+
+.search-bar__input:focus {
+    border-color: var(--gn-accent);
+}
+
+.search-bar__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--gn-text);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.search-bar__close:hover {
+    color: var(--gn-accent);
 }
 
 /* ---------- HOME BANNER ---------- */

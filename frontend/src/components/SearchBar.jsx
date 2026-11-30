@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { XLg } from "react-bootstrap-icons";
 import { useSearch } from "../contexts/SearchContext";
 
 export default function SearchBar() {
@@ -24,41 +25,51 @@ export default function SearchBar() {
     }, [inputValue]);
 
     // Funzione per aggiornare l'URL
-    const handleSearchChange = (newSearchTerm) => {
+    const handleSearchChange = useCallback((newSearchTerm) => {
         setSearchParams(prev => {
+            const next = new URLSearchParams(prev);
             if (newSearchTerm.trim()) {
-                prev.set('search', newSearchTerm);
+                next.set("search", newSearchTerm);
             } else {
-                prev.delete('search'); // Pulisce l'URL se il campo è vuoto
+                next.delete("search");
             }
-            return prev;
+            return next;
         }, { replace: true }); // Usiamo { replace: true } per evitare di intasare la cronologia del browser con ogni lettera
-    };
+    }, [setSearchParams]);
+
+
+    function handleClose() {
+        setShowSearch(false);
+        setSearch("");
+        setInputValue("");
+        handleSearchChange("");
+    }
+
+    if (!showSearch) return null;
 
     return (
-        <>
-            {
-                showSearch &&
-                <div className="d-flex">
-                    <input
-                        type="text"
-                        value={inputValue}
-                        onChange={(e) => setInputValue(e.target.value)} // Aggiorna solo lo stato locale fluidamente
-                        placeholder="Impostore..."
-                        className="form-control" // Nota: ho corretto "form-check" in "form-control" che è la classe corretta di Bootstrap per gli input di testo!
-                    />
-                    <button
-                        type="button"
-                        className="btn-close"
-                        onClick={() => {
-                            setShowSearch(false);
-                            setSearch('');
-                            setInputValue('');
-                            handleSearchChange(''); // Pulisce anche l'URL quando chiudi la ricerca
-                        }}
-                    ></button>
-                </div>
-            }
-        </>
+
+        <div className="search-bar">
+            <input
+                type="text"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)} // Aggiorna solo lo stato locale fluidamente
+                placeholder="Impostore..."
+                className="search-bar__input"
+                aria-label="Cerca modalità"
+            />
+            <button
+                type="button"
+                className="search-bar__close"
+                onClick={handleClose}
+                aria-label="Chiudi ricerca"
+            >
+                <XLg />
+            </button>
+        </div>
+
+
     );
 }
+
+
