@@ -982,6 +982,22 @@ a:hover {
     text-align: center;
 }
 
+.pregame-page__play:disabled {
+    opacity: 0.4;
+}
+
+.pregame-page__play__message {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    min-width: 134px;
+    padding: 40px 0;
+    text-align: center;
+    color: var(--gn-accent);
+}
+
 /* ---------- ALLARME INDOVINA ---------- */
 
 .guess-alert {
