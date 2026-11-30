@@ -55,7 +55,7 @@ export default function HomePage() {
                         (!showFavs && !debouncedSearch) ?
                             <Loader />
                             :
-                            <h4 className=" text-center text-danger">{debouncedSearch ? "Nessun risultato trovato" : "Non hai giochi preferiti"}</h4>
+                            <h4 className="text-center search-message">{debouncedSearch ? "Nessun risultato trovato" : "Non hai giochi preferiti"}</h4>
                     }
                 </>
                 :

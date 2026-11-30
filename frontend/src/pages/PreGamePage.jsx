@@ -56,8 +56,10 @@ export default function PreGamePage() {
                             <p className="pregame-page__rules">{gameData.description}</p>
                         </section>
                         <div className=" text-center">
-                            <Link to={`/games/${gameSlug}`} className="btn-pill btn-pill--orange pregame-page__play"><button className=" btn btn-secondary" disabled={!permitted}>Gioca</button></Link >
-                            {!permitted && <div className=" text-warning">Puoi avviare il gioco solo se sei l'host di una lobby</div>}
+                            <button className="btn-pill btn-pill--orange pregame-page__play" disabled={!permitted}>
+                                <Link to={`/games/${gameSlug}`}>Gioca</Link >
+                            </button>
+                            {!permitted && <div className="pregame-page__play__message">{!lobbyCode ? 'Entra in una lobby per giocare' : 'Solo l\'host può avviare una partita'}</div>}
                         </div>
                         {
                             showSettings &&
