@@ -11,7 +11,7 @@ export default function HomePage() {
 
     const [games, setGames] = useState([]);
 
-    const { debouncedSearch, showFavs } = useSearch();
+    const { debouncedSearch, showFavs, showSearch } = useSearch();
 
 
 
@@ -45,7 +45,7 @@ export default function HomePage() {
         <div className=" home-page">
             <SearchBar />
             <LobbyBanner />
-            <h2 className="home-page__title">Scegli una modalità</h2>
+            {!showSearch && <h2 className="home-page__title">Scegli una modalità</h2>}
             <HomeBanner />
             {/* renderizzo le card dei giochi sulla base dei dati estratti dalla api call */}
             {(games.length === 0)
