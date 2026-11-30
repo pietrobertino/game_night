@@ -243,6 +243,7 @@ a:hover {
     align-items: center;
     gap: 10px;
     margin-top: 20px;
+    margin-bottom: 12px;
 }
 
 .search-bar__input {
