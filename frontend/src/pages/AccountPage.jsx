@@ -39,7 +39,7 @@ export default function AccountPage() {
     if (!user) return null;
 
     return (
-        <>
+        <div className='home-page'>
             {
                 user.account_type === 'guest' ?
                     <>
@@ -64,6 +64,6 @@ export default function AccountPage() {
                     </>
             }
 
-        </>
+        </div>
     )
 }
