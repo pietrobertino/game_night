@@ -14,7 +14,7 @@ import GenericPopup from "../components/GenericPopup";
 export default function AccessPage() {
 
     const { accessType, setInvited } = useAccess();
-    const { setLobbyCode, lobbyCode } = useLobby();
+    const { setLobbyCode } = useLobby();
     const { user, loading, waiting, setWaiting } = useAuth();
     const { setPopup } = usePopup();
 
