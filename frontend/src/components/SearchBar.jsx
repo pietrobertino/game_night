@@ -3,7 +3,7 @@ import { XLg } from "react-bootstrap-icons";
 import { useSearch } from "../contexts/SearchContext";
 
 export default function SearchBar() {
-    const { showSearch, setShowSearch, setSearchParams, search, setSearch } = useSearch();
+    const { showSearch, setShowSearch, setSearchParams, search, setSearch, inputRef } = useSearch();
 
     // 1. Stato locale per l'input: evita conflitti e permette una digitazione fluida
     const [inputValue, setInputValue] = useState(search);
@@ -45,12 +45,28 @@ export default function SearchBar() {
         handleSearchChange("");
     }
 
-    if (!showSearch) return null;
-
     return (
 
-        <div className="search-bar">
+        <div className="search-bar"
+            style={
+                showSearch
+                    ? {
+                        // APERTA: occupa il suo spazio normale nel layout
+                        position: 'relative',
+                        opacity: 1,
+                        transition: 'opacity 0.2s ease',
+                    }
+                    : {
+                        // CHIUSA: fuori dal flusso, zero ingombro nella UI, ma focalizzabile
+                        position: 'absolute',
+                        top: '-9999px',
+                        left: '-9999px',
+                        opacity: 0,
+                        pointerEvents: 'none',
+                    }
+            }>
             <input
+                ref={inputRef}
                 type="text"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)} // Aggiorna solo lo stato locale fluidamente
