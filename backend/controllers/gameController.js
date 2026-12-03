@@ -145,6 +145,7 @@ const startGame = (req, res) => {
     const { lobbyCode, gameSlug } = req.params;
     const id = req.user.id;
     const io = req.app.get('io');
+    const rules = req.body;
 
     //verifico che la lobby esista
     db.query(`SELECT id, admin_id FROM lobbys WHERE lobby_code = $1`, [lobbyCode], (err, lobbyResults) => {
@@ -179,7 +180,7 @@ const startGame = (req, res) => {
 
                             //dipendentemente dal gioco eseguo la logica relativa
                             //assegno ad ogni giocatore i relativi dati di gioco ed emetto le informazioni tramite socket
-                            game.start({ lobby, players: playersRes.rows, io }, (err) => {
+                            game.start({ lobby, players: playersRes.rows, io, rules }, (err) => {
                                 if (err) return res.status(500).json({ error: 'Internal Database error' });
 
                                 //avviso tutti i giocatori che la partita è iniziata
@@ -194,4 +195,61 @@ const startGame = (req, res) => {
     });
 };
 
-module.exports = { index, show, storeFavourite, destroyFavourite, startGame };
+const stopGame = (req, res) => {
+
+    const { lobbyCode, gameSlug } = req.params;
+    const id = req.user.id;
+    const io = req.app.get('io');
+
+    //verifico che la lobby esista
+    db.query(`SELECT id, admin_id FROM lobbys WHERE lobby_code = $1`, [lobbyCode], (err, lobbyResults) => {
+        if (err) return res.status(500).json({ error: 'Internal Database error' });
+        if (lobbyResults.rows.length === 0) return res.status(404).json({ error: 'Not Found', message: 'Lobby not found' });
+
+        const lobby = lobbyResults.rows[0];
+
+        //verifico che chi fa la richiesta sia l'admin
+        if (lobby.admin_id !== id) return res.status(403).json({ error: 'Forbidden', message: 'Solo l\'admin può terminare il gioco' });
+
+        //controllo quale è il gioco e se esiste
+        db.query(`SELECT id FROM games WHERE game_slug = $1`, [gameSlug], (err, gameResults) => {
+            if (err) return res.status(500).json({ error: 'Internal Database error' });
+
+            const game = games[gameSlug]; // la logica del gioco, dal file games/
+            if (gameResults.rows.length === 0 || !game) return res.status(404).json({ error: 'Not Found', message: 'Game not found' });
+
+            //prendo i giocatori ammessi alla lobby
+            db.query(
+                `SELECT user_id, nickname FROM lobby_players WHERE lobby_id = $1 AND admission_status = 'admitted'`,
+                [lobby.id],
+                (err, playersRes) => {
+                    if (err) return res.status(500).json({ error: 'Internal Database error' });
+
+                    //aggiorno il current game id della tabella lobby e modifico lo stato della lobby da IN_GIOCO a LOBBY
+                    db.query(
+                        `UPDATE lobbys SET current_game_id = $1, global_status = $2 WHERE id = $3`,
+                        [null, 'LOBBY', lobby.id],
+                        (err) => {
+                            if (err) return res.status(500).json({ error: 'Internal Database error' });
+
+                            //azzero i dati di gioco di ogni giocatore
+                            db.query(
+                                `UPDATE lobby_players SET game_data = $1 WHERE lobby_id = $2`,
+                                [null, lobby.id],
+                                (err) => {
+                                    if (err) return res.status(500).json({ error: 'Internal Database error' });
+
+                                    //avviso tutti i giocatori che la partita è finita
+                                    io.to(`lobby_${lobby.id}`).emit('game_finished');
+                                    res.json({ message: 'Partita terminata' })
+                                }
+                            )
+                        }
+                    );
+                }
+            );
+        });
+    });
+};
+
+module.exports = { index, show, storeFavourite, destroyFavourite, startGame, stopGame };

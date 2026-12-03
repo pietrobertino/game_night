@@ -17,9 +17,10 @@ router.post('/addFavourite/:gameSlug', requireAuth, gameController.storeFavourit
 router.delete('/removeFavourite/:gameSlug', requireAuth, gameController.destroyFavourite);
 
 //start game
-router.patch('/:lobbyCode/:gameSlug', requireAuth, gameController.startGame)
+router.post('/:lobbyCode/:gameSlug', requireAuth, gameController.startGame);
 
 //end game
+router.patch('/:lobbyCode/:gameSlug', requireAuth, gameController.stopGame);
 
 
 
