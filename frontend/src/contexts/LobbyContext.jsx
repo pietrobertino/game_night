@@ -12,6 +12,7 @@ export function LobbyContextProvider({ children }) {
     const [lobbyCode, setLobbyCode] = useState('');
     const [currentGame, setCurrentGame] = useState('');
     const [showQR, setShowQR] = useState(false);
+    const [playerCount, setPlayerCount] = useState(0);
 
     useEffect(() => {
         if (user?.lobby_code && user?.admission_status === 'admitted') {
@@ -24,7 +25,7 @@ export function LobbyContextProvider({ children }) {
     }, [user]);
 
     return (
-        <LobbyContext.Provider value={{ admin, setAdmin, lobbyCode, setLobbyCode, currentGame, setCurrentGame, showQR, setShowQR }}>
+        <LobbyContext.Provider value={{ admin, setAdmin, lobbyCode, setLobbyCode, currentGame, setCurrentGame, showQR, setShowQR, playerCount, setPlayerCount }}>
             {children}
         </LobbyContext.Provider>
     )

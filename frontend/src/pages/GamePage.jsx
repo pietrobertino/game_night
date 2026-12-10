@@ -1,57 +1,49 @@
 import { useParams } from "react-router-dom"
 import { useState } from "react"
 import RulesPopup from "../components/RulesPopup"
-import GuessAlert from "../components/GuessAlert"
+import ImpostorScreen from "../games/Impostor/ImpostorScreen";
+import { useLobby } from "../contexts/LobbyContext";
+import PlayAgainBtn from "../components/PlayAgainBtn";
+import StopGameBtn from "../components/StopGameBtn";
+import { useGame } from "../contexts/GameContext";
+import { Book } from "react-bootstrap-icons";
 
 export default function GamePage() {
 
     const { gameSlug } = useParams();
 
-    const [showRules, setShowRules] = useState(false)
+    const { admin } = useLobby();
+    const { gameInfo } = useGame();
 
-    // da collegare al socket: quando l'impostore preme "Indovina" il server avvisa tutti
-    // i giocatori della lobby e ognuno fa setShowGuessAlert(true)
-    const [showGuessAlert, setShowGuessAlert] = useState(false)
-
-    //API call / socket per i dati della partita
-    const rules = ""        // regole del gioco (description)
-    const roleName = ""     // es. "Impostore"
-    const roleImage = ""    // es. "/images/roles/impostore.png"
-    const hint = ""         // suggerimento
+    const [showRules, setShowRules] = useState(false);
 
     return (
         <div className="game-page">
-            <h1>Gioco {gameSlug}</h1>
             <section className="game-page__top">
-                <h2 className="game-page__title">Il tuo ruolo</h2>
+                <h1 className="pregame-page__name">{gameInfo.title}</h1>
+
                 <button type="button" className="btn-pill btn-pill--orange game-page__rules-btn" onClick={() => setShowRules(true)} aria-label="Regole">
-                    <i className="bi bi-book"></i>
+                    <Book />
                 </button>
             </section>
 
-            <article className="role-card">
-                <img className="role-card__image" src={roleImage || undefined} alt="" />
-                <h3 className="role-card__name">{roleName}</h3>
-            </article>
+            {
+                gameSlug === 'impostore' &&
+                <ImpostorScreen />
+            }
 
-            <section className="game-page__hint">
-                <div>
-                    <h2 className="game-page__title">Suggerimento:</h2>
-                    <p className="game-page__hint-word">{hint}</p>
+
+
+
+            {showRules && <RulesPopup rules={gameInfo.description} onClose={() => setShowRules(false)} />}
+
+            {
+                admin &&
+                <div className="game-page__actions">
+                    <PlayAgainBtn />
+                    <StopGameBtn />
                 </div>
-
-                {/* mostrare solo nel gioco dell'impostore se il giocatore è l'impostore */}
-                <button type="button" className="btn-pill btn-pill--light game-page__guess" onClick={() => setShowGuessAlert(true)}>Indovina</button>
-            </section>
-
-            <div className="game-page__actions">
-                <button type="button" className="btn-pill btn-pill--green">Votazione</button>
-                <button type="button" className="btn-pill btn-pill--red">Termina</button>
-            </div>
-
-            {showRules && <RulesPopup rules={rules} onClose={() => setShowRules(false)} />}
-
-            {showGuessAlert && <GuessAlert onClose={() => setShowGuessAlert(false)} />}
+            }
         </div>
     )
 }

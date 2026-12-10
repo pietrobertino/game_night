@@ -16,7 +16,7 @@ import { usePopup } from "../contexts/PopupContext";
 export default function LobbyPage() {
 
     const { setAYSPopup } = usePopup();
-    const { lobbyCode, setLobbyCode, admin, setAdmin, currentGame, setShowQR } = useLobby();
+    const { lobbyCode, setLobbyCode, admin, setAdmin, currentGame, setShowQR, setPlayerCount } = useLobby();
     const { loading, user } = useAuth();
 
     const [enterLobby, setEnterLobby] = useState(false);
@@ -67,6 +67,8 @@ export default function LobbyPage() {
                 setLoggedPlayer(res.data.find(player => player.userId === user.id));
                 //Lista giocatori in attesa
                 setWaitingPlayers(res.data.filter(player => player.userId !== user.id && player.admission_status === 'pending'));
+                //aggiorno il player count
+                setPlayerCount(res.data.filter(player => player.admission_status === 'admitted').length);
             })
     };
 

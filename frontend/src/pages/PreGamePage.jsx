@@ -1,75 +1,120 @@
-import { Link, useParams } from "react-router-dom"
+import { useParams } from "react-router-dom"
 import api from "../api";
 import { useEffect, useState } from "react";
 import { useLobby } from "../contexts/LobbyContext";
 import Loader from "../components/Loader";
 import SettingsPopup from "../components/SettingsPopup"
-import gameSettings from "../data/gameSettings"
 import { People, Pencil } from "react-bootstrap-icons";
+import { useGame } from "../contexts/GameContext";
+
 
 export default function PreGamePage() {
 
     const { admin, lobbyCode } = useLobby();
+    const { gameFields, gameSettings, setGameSettings, gameInfo, setGameInfo } = useGame();
 
     const { gameSlug } = useParams();
-    const [gameData, setGameData] = useState({});
 
+    //variabile per sapere se l'utente può avviare una partita
     const permitted = (admin && lobbyCode);
 
-    const [showSettings, setShowSettings] = useState(false)
-    const settingsFields = gameSettings[gameSlug]     // undefined se il gioco non ha impostazioni
+    //variabili per la personalizzazione del gioco
+    const [showSettings, setShowSettings] = useState(false);
+
+
 
     useEffect(() => {
+
+        //valori di personalizzazioni del gioco di default 
+        setGameSettings(gameFields[gameSlug]);
+
+        //chiamata per ottenere le informazioni del gioco
         api.get(`/games/${gameSlug}`)
-            .then(res => { console.log(res.data); setGameData(res.data[0]) })
-            .catch(err => console.error(err))
-    }, [])
+            .then(res => {
+                const data = Array.isArray(res.data) ? res.data[0] : res.data;
+                setGameInfo(data ?? null);
+            })
+            .catch(err => console.error(err));
+    }, [gameSlug]);
 
-    //al click del pulsante (verificando che chi lo preme abbia i permessi) dovrei avvaire il gioco, spostare tutti i membri della lobby alla GamePage e mostrare le schermate corrette
 
-    // impostazioni scelte nel popup, es. { impostors: 1, impostorHint: false }
+
+    // funzione per salvare le personalizzazioni
     function saveSettings(settings) {
-        setShowSettings(false)
+        setGameSettings(settings);
+        setShowSettings(false);
+    }
+
+    //funzione per iniziare il gioco
+    function startGame() {
+        api.post(`/games/${lobbyCode}/start/${gameSlug}`, gameSettings)
+    }
+
+
+
+    if (!gameInfo) {
+        return (
+            <div className="pregame-page">
+                <Loader />
+            </div>
+        );
     }
 
     return (
         <div className="pregame-page">
-            {
-                Object.keys(gameData).length > 0 ?
-                    <>
-                        <section className="pregame-page__top">
-                            <h1 className="pregame-page__name">{gameData.title}</h1>
-                            <p className="pregame-page__players">
-                                <span>Min {gameData.min_players}</span>
-                                <People />
-                            </p>
-                        </section>
-                        <section>
-                            <div className="pregame-page__rules-head">
-                                <h2 className="pregame-page__title">Regole</h2>
-                                {settingsFields && (
-                                    <button type="button" className="pregame-page__edit" onClick={() => setShowSettings(true)} aria-label="Modifica impostazioni">
-                                        <Pencil />
-                                    </button>
-                                )}
-                            </div>
-                            <p className="pregame-page__rules">{gameData.description}</p>
-                        </section>
-                        <div className=" text-center">
-                            <button className="btn-pill btn-pill--orange pregame-page__play" disabled={!permitted}>
-                                <Link to={`/games/${gameSlug}`}>Gioca</Link >
-                            </button>
-                            {!permitted && <div className="pregame-page__play__message">{!lobbyCode ? 'Entra in una lobby per giocare' : 'Solo l\'host può avviare una partita'}</div>}
-                        </div>
-                        {
-                            showSettings &&
-                            <SettingsPopup fields={settingsFields} onClose={() => setShowSettings(false)} onSave={saveSettings} />
-                        }
-                    </>
-                    :
-                    <Loader />
-            }
-        </div>
+            <section className="pregame-page__top">
+                <h1 className="pregame-page__name">{gameInfo.title}</h1>
+                <p className="pregame-page__players">
+                    <span>Min {gameInfo.min_players}</span>
+                    <People />
+                </p>
+            </section>
 
-    )
+            <section>
+                <div className="pregame-page__rules-head">
+                    <h2 className="pregame-page__title">Regole</h2>
+                    <button
+                        type="button"
+                        className="pregame-page__edit"
+                        onClick={() => setShowSettings(true)}
+                        aria-label="Modifica impostazioni"
+                    >
+                        <Pencil />
+                    </button>
+                </div>
+
+                <p className="pregame-page__rules">{gameInfo.description}</p>
+
+            </section>
+
+
+            <div className="pregame-page__cta-bar">
+                <button
+                    type="button"
+                    className="btn-pill btn-pill--orange pregame-page__play"
+                    disabled={!permitted}
+                    onClick={startGame}
+                >
+                    Gioca
+                </button>
+
+                {!permitted && (
+                    <div className="pregame-page__play__message">
+                        {!lobbyCode
+                            ? "Entra in una lobby per giocare"
+                            : "Solo l'host può avviare una partita"}
+                    </div>
+                )}
+            </div>
+
+
+            {showSettings && (
+                <SettingsPopup
+                    fields={gameSettings}
+                    onClose={() => setShowSettings(false)}
+                    onSave={saveSettings}
+                />
+            )}
+        </div>
+    );
 }
