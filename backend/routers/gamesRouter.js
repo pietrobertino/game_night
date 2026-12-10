@@ -16,12 +16,15 @@ router.post('/addFavourite/:gameSlug', requireAuth, gameController.storeFavourit
 //Delete favourite
 router.delete('/removeFavourite/:gameSlug', requireAuth, gameController.destroyFavourite);
 
+
 //start game
-router.post('/:lobbyCode/:gameSlug', requireAuth, gameController.startGame);
+router.post('/:lobbyCode/start/:gameSlug', requireAuth, gameController.startGame);
 
 //end game
-router.patch('/:lobbyCode/:gameSlug', requireAuth, gameController.stopGame);
+router.patch('/:lobbyCode/stop/:gameSlug', requireAuth, gameController.stopGame);
 
+// //cambiamenti in gioco
+// router.post('/:lobbyCode/changes/:gameSlug', requireAuth, gameController.inGameChanges);
 
 
 module.exports = router;

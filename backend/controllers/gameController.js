@@ -240,7 +240,7 @@ const stopGame = (req, res) => {
                                     if (err) return res.status(500).json({ error: 'Internal Database error' });
 
                                     //avviso tutti i giocatori che la partita è finita
-                                    io.to(`lobby_${lobby.id}`).emit('game_finished');
+                                    io.to(`lobby_${lobby.id}`).emit('game_finished', { gameSlug });
                                     res.json({ message: 'Partita terminata' })
                                 }
                             )
@@ -252,4 +252,44 @@ const stopGame = (req, res) => {
     });
 };
 
-module.exports = { index, show, storeFavourite, destroyFavourite, startGame, stopGame };
+
+const inGameChanges = (req, res) => {
+    const { lobbyCode, gameSlug } = req.params;
+    const id = req.user.id;
+    const io = req.app.get('io');
+    const change = req.body;
+
+    //verifico che la lobby esista
+    db.query(`SELECT id, admin_id FROM lobbys WHERE lobby_code = $1`, [lobbyCode], (err, lobbyResults) => {
+        if (err) return res.status(500).json({ error: 'Internal Database error' });
+        if (lobbyResults.rows.length === 0) return res.status(404).json({ error: 'Not Found', message: 'Lobby not found' });
+
+        const lobby = lobbyResults.rows[0];
+
+        //controllo quale è il gioco e se esiste
+        db.query(`SELECT id FROM games WHERE game_slug = $1`, [gameSlug], (err, gameResults) => {
+            if (err) return res.status(500).json({ error: 'Internal Database error' });
+
+            const game = games[gameSlug]; // la logica del gioco, dal file games/
+            if (gameResults.rows.length === 0 || !game) return res.status(404).json({ error: 'Not Found', message: 'Game not found' });
+
+            //prendo i giocatori ammessi alla lobby
+            db.query(
+                `SELECT user_id, nickname FROM lobby_players WHERE lobby_id = $1 AND admission_status = 'admitted'`,
+                [lobby.id],
+                (err, playersRes) => {
+                    if (err) return res.status(500).json({ error: 'Internal Database error' });
+
+                    //dipendentemente dal gioco eseguo la logica relativa
+                    //assegno ad ogni giocatore i relativi dati di gioco ed emetto le informazioni tramite socket
+                    game.change({ lobby, players: playersRes.rows, io, change }, (err) => {
+                        if (err) return res.status(500).json({ error: 'Internal Database error' });
+                        res.json({ message: 'Cambiamenti in gioco avvenuti' });
+                    });
+
+                }
+            );
+        });
+    });
+}
+module.exports = { index, show, storeFavourite, destroyFavourite, startGame, stopGame, inGameChanges };

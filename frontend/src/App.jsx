@@ -14,6 +14,8 @@ import { SearchContextProvider } from "./contexts/SearchContext";
 import { LobbyContextProvider } from "./contexts/LobbyContext";
 import LobbySocketListener from "./components/LobbySocketListener";
 import { PopupContextProvider } from "./contexts/PopupContext";
+import GameSocketListener from "./components/GameSocketListener";
+import { GameContextProvider } from "./contexts/GameContext";
 
 
 function App() {
@@ -24,25 +26,28 @@ function App() {
       <AccessContextProvider>
         <PopupContextProvider>
           <LobbyContextProvider>
-            <ApprovalContextProvider>
-              <BrowserRouter>
-                <SearchContextProvider>
-                  <LobbySocketListener />
-                  <Routes>
-                    <Route path="/" element={<AccessPage />} />
-                    <Route path="/join/:lobbyCodeUrl" element={<AccessPage />} />
-                    <Route element={<DefaultLayout />}>
-                      <Route path="/home" element={<HomePage />} />
-                      <Route path="/lobby" element={<LobbyPage />} />
-                      <Route path="/account" element={<AccountPage />} />
-                      <Route path="/rules/:gameSlug" element={<PreGamePage />} />
-                      <Route path="/games/:gameSlug" element={<GamePage />} />
-                    </Route>
-                    <Route path="*" element={<Page404 />} />
-                  </Routes>
-                </SearchContextProvider>
-              </BrowserRouter>
-            </ApprovalContextProvider>
+            <GameContextProvider>
+              <ApprovalContextProvider>
+                <BrowserRouter>
+                  <SearchContextProvider>
+                    <LobbySocketListener />
+                    <GameSocketListener />
+                    <Routes>
+                      <Route path="/" element={<AccessPage />} />
+                      <Route path="/join/:lobbyCodeUrl" element={<AccessPage />} />
+                      <Route element={<DefaultLayout />}>
+                        <Route path="/home" element={<HomePage />} />
+                        <Route path="/lobby" element={<LobbyPage />} />
+                        <Route path="/account" element={<AccountPage />} />
+                        <Route path="/rules/:gameSlug" element={<PreGamePage />} />
+                        <Route path="/games/:gameSlug" element={<GamePage />} />
+                      </Route>
+                      <Route path="*" element={<Page404 />} />
+                    </Routes>
+                  </SearchContextProvider>
+                </BrowserRouter>
+              </ApprovalContextProvider>
+            </GameContextProvider>
           </LobbyContextProvider>
         </PopupContextProvider>
       </AccessContextProvider>

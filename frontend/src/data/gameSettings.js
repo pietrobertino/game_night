@@ -1,21 +1,68 @@
-// Impostazioni modificabili di ogni gioco, usate dal popup "Personalizzazioni".
-// La chiave è lo slug del gioco. Per aggiungere un gioco basta aggiungere qui la sua lista.
-//
-// Tipi disponibili:
-//   counter  -> numero con i tasti - e +   (min e max opzionali)
-//   checkbox -> casella da spuntare
-
-const gameSettings = {
+const getGameFields = (playerCount) => ({
     impostore: [
-        { key: "impostors", label: "Numero impostori", type: "counter", default: 1, min: 1 },
-        { key: "impostorHint", label: "Indizio impostori", type: "checkbox", default: false },
-    ],
+        {
+            key: 'impostorCount',
+            label: 'Numero di impostori',
+            value: 1,
+            type: 'counter',
+            min: 1,
+            max: Math.floor(playerCount / 2)
+        },
+        {
+            key: 'hint',
+            label: 'Indizio per l\'impostore',
+            value: true,
+            type: 'checkbox'
+        },
+        {
+            key: 'categories',
+            label: 'Categorie delle parole:',
+            type: 'checkboxList',
+            list: [
+                {
+                    key: 'cibo',
+                    label: 'Cibo',
+                    value: true
+                },
+                {
+                    key: 'luoghi',
+                    label: 'Luoghi',
+                    value: true
+                },
+                {
+                    key: 'persone',
+                    label: 'Persone',
+                    value: true
+                },
+                {
+                    key: 'personaggi',
+                    label: 'Personaggi',
+                    value: true
+                },
+                {
+                    key: 'animali',
+                    label: 'Animali',
+                    value: true
+                },
+                {
+                    key: 'oggetti',
+                    label: 'Oggetti',
+                    value: true
+                },
+                {
+                    key: 'videogiochi',
+                    label: 'Videogiochi',
+                    value: true
+                },
+                {
+                    key: 'meme',
+                    label: 'Meme',
+                    value: true
+                }
+            ]
+        },
 
-    // esempio per quando si implementerà:
-    // "lupus-in-tabula": [
-    //     { key: "wolves", label: "Numero lupi", type: "counter", default: 2, min: 1 },
-    //     { key: "seer", label: "Veggente", type: "checkbox", default: true },
-    // ],
-}
+    ]
+})
 
-export default gameSettings
+export default getGameFields;

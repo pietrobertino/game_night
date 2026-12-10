@@ -3,19 +3,32 @@ const db = require('../data/db');
 module.exports = {
     start({ lobby, players, io, rules }, callback) {
 
-        //setto il numero di impostori (facendo in modo che sia meno della metà dei giocatori)
-        const impostorCount = Number(rules.impostorCount);
-        if (impostorCount > players.length / 2) {
-            callback(err);
+        let impostorCount = 1;
+        let withHint = true;
+        let categories = ['cibo', 'luoghi', 'persone', 'personaggi', 'animali', 'oggetti', 'videogiochi', 'meme'];
+
+        for (const rule of rules) {
+            switch (rule.key) {
+                case 'impostorCount':
+                    impostorCount = Number(rule?.value);
+                    break;
+                case 'hint':
+                    withHint = rule?.value;
+                    break;
+                case 'categories':
+                    categories = rule?.list.map(category => { if (category?.value) return category.key })
+                    break;
+            }
+
         }
 
-        const withHint = rules.hint === 'true';
+        // //verifico che il numero di impostori sia meno della metà dei giocatori
+        // if (impostorCount > players.length / 2) {
+        //     callback(err);
+        // }
 
-        const categories = rules.categories;
-
+        //qua dentro non serve a niente perché si azzera ad ogni start del game
         const usedWords = [];
-
-        console.log(rules);
 
         (async () => {
             try {
@@ -57,13 +70,21 @@ module.exports = {
                         [JSON.stringify(data), lobby.id, p.user_id]
                     );
 
-                    io.to(`user_${p.user_id}`).emit('game_private_data', data);
+                    io.to(`user_${p.user_id}`).emit('game_private_data', { data });
                 }
 
                 callback(null);
             } catch (err) {
-                callback(err);
+                console.error(err);
+                return callback(err);
             }
         })();
+    },
+    change({ lobby, players, io, change }, callback) {
+        if (change === 'guess') {
+            io.to(`lobby_${lobby.id}`).emit('game_changes', { change: 'guess' });
+            console.log('guess')
+        }
     }
+
 };
