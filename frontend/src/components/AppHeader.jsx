@@ -5,6 +5,10 @@ import { Box, ChevronLeft } from 'react-bootstrap-icons'
 
 export default function AppHeader() {
 
+
+    const navigate = useNavigate();
+
+    //faccio in modo che se clicco sul tasto della lobby apro e chiudo la pagina della lobby
     const location = useLocation();
     const targetPath = '/lobby';
 
@@ -14,7 +18,8 @@ export default function AppHeader() {
     //setto la destinazione associata al tasto lobby (o ti rimanda indietro oppure ti porta alla pagina della lobby)
     const destination = isAlreadyThere ? (location.state?.from?.pathname || '/home') : targetPath;
 
-    //dovrei fare in modo che non si possa fare la seguente cosa: SONO in pagina di gioco (e quindi non dovrei andarmene da nessuna parte a parte al massimo visualizzare la lobby) VADO IN LOBBY E POI TORNO ALLA HOME TRAMITE LOGO 
+
+
 
     return (
 
@@ -24,7 +29,7 @@ export default function AppHeader() {
 
                     {
                         (location.pathname !== '/home' && !location.pathname.startsWith('/games')) ?
-                            <Link to='/home' className="app-header__logo d-flex align-items-center gap-2">
+                            <Link onClick={() => navigate(-1)} className="app-header__logo d-flex align-items-center gap-2">
                                 <ChevronLeft />
                                 <img src={logo} alt="Game Night" />
                             </Link>

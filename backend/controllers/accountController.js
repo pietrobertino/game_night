@@ -223,10 +223,11 @@ const destroyAccount = (req, res) => {
 // React la chiama all'apertura del sito per sapere se c'è già una sessione valida
 const me = (req, res) => {
 
-    const sql = `SELECT u.id, u.nickname, u.account_type, l.lobby_code, l.admin_id, l.global_status, l.current_game_id , lp.admission_status, lp.game_data
+    const sql = `SELECT u.id, u.nickname, u.account_type, l.lobby_code, l.admin_id, l.global_status, l.current_game_id , lp.admission_status, lp.game_data, g.game_slug
                 FROM users u
                 LEFT JOIN lobby_players lp ON lp.user_id = u.id
                 LEFT JOIN lobbys l ON l.id = lp.lobby_id
+                LEFT JOIN games g ON g.id = l.current_game_id
                 WHERE u.id = $1
                 LIMIT 1`;
 
