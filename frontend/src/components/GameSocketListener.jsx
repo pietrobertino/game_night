@@ -1,30 +1,38 @@
 import { useEffect } from "react";
 import { usePopup } from "../contexts/PopupContext";
 import { socket } from "../socket";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useGame } from "../contexts/GameContext";
 import { useAuth } from "../contexts/AuthContext";
 
 export default function GameSocketListener() {
 
     const navigate = useNavigate();
+    const location = useLocation();
 
     const { setPopup } = usePopup();
 
-    const { setGameData, setGameChanges } = useGame();
+    const { gameData, setGameData, setGameChanges, setInGame, inGame } = useGame();
     const { loading, user } = useAuth();
 
     //all'avvio del listener controllo se sono in gioco e ne recupero i dati (permanenza dei dati anche ad esempio al refresh)
     useEffect(() => {
         //se non sono in gioco non ho dati da recuperare
         if (loading || user?.global_status !== 'IN_GIOCO') return;
-        //altrimenti setto i dati
+        //altrimenti setto i dati e rispedisco l'utente alla gamePage
+        setInGame(true);
         setGameData(user.game_data);
+        navigate(`/games/${user.game_slug}`);
     }, [loading]);
 
     //mentre sono in gioco non posso andare su altre pagine (apparte pagina della lobby)
-
-    //devo fare in modo che non si possa accedere a questa pagina semplicemente digitandone l'url
+    useEffect(() => {
+        if (loading) return;
+        const onPermittedRoutes = location.pathname === 'lobby' || location.pathname === `/games/${user.game_slug}`;
+        if (inGame && !onPermittedRoutes) {
+            navigate(`/games/${user.game_slug}`)
+        }
+    }, [loading, location.pathname])
 
 
     //useEffect per gli eventi di gioco
@@ -32,10 +40,13 @@ export default function GameSocketListener() {
 
         const onGameStarted = ({ gameSlug }) => {
             navigate(`/games/${gameSlug}`);
+            setInGame(true);
         }
 
         const onGameFinished = ({ gameSlug }) => {
             setPopup('Il gioco è finito');
+            setInGame(false);
+            setGameData({});
             navigate(`/rules/${gameSlug}`);
         }
 
