@@ -12,7 +12,7 @@ export default function GameSocketListener() {
 
     const { setPopup } = usePopup();
 
-    const { gameData, setGameData, setGameChanges, setInGame, inGame } = useGame();
+    const { setGameData, setGameChanges, setInGame, inGame } = useGame();
     const { loading, user } = useAuth();
 
     //all'avvio del listener controllo se sono in gioco e ne recupero i dati (permanenza dei dati anche ad esempio al refresh)
@@ -28,7 +28,7 @@ export default function GameSocketListener() {
     //mentre sono in gioco non posso andare su altre pagine (apparte pagina della lobby)
     useEffect(() => {
         if (loading) return;
-        const onPermittedRoutes = location.pathname === 'lobby' || location.pathname === `/games/${user.game_slug}`;
+        const onPermittedRoutes = location.pathname === '/lobby' || location.pathname === `/games/${user?.game_slug}`;
         if (inGame && !onPermittedRoutes) {
             navigate(`/games/${user.game_slug}`)
         }
@@ -75,24 +75,4 @@ export default function GameSocketListener() {
 
     return null
 }
-
-
-// const { user, loading, waiting, setWaiting } = useAuth();
-// const { setPopup } = usePopup();
-// const { lobbyCode, setLobbyCode, setAdmin } = useLobby();
-
-// const navigate = useNavigate();
-// const location = useLocation();
-
-// const currentUserId = user?.id;
-
-
-
-// //finché sono in attesa, non posso stare su nessun'altra pagina
-// useEffect(() => {
-//     const onWaitingPage = location.pathname === '/' || location.pathname.startsWith('/join');
-//     if (waiting && !onWaitingPage) {
-//         navigate('/', { replace: true });
-//     }
-// }, [waiting, location.pathname]);
 

@@ -3,5 +3,9 @@
   "private": true,
   "scripts": {
     "dev": "npm --prefix frontend install && npm --prefix frontend run dev"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12"
   }
 }
