@@ -6,6 +6,7 @@ import Loader from "../components/Loader";
 import SettingsPopup from "../components/SettingsPopup"
 import { People, Pencil } from "react-bootstrap-icons";
 import { useGame } from "../contexts/GameContext";
+import LobbyBanner from '../components/LobbyBanner';
 
 
 export default function PreGamePage() {
@@ -35,6 +36,11 @@ export default function PreGamePage() {
                 setGameInfo(data ?? null);
             })
             .catch(err => console.error(err));
+
+        return () => {
+            //pulisco il game info se esco dalla pagina o cambio gioco
+            setGameInfo({});
+        }
     }, [gameSlug]);
 
 
@@ -62,6 +68,7 @@ export default function PreGamePage() {
 
     return (
         <div className="pregame-page">
+            <LobbyBanner />
             <section className="pregame-page__top">
                 <h1 className="pregame-page__name">{gameInfo.title}</h1>
                 <p className="pregame-page__players">

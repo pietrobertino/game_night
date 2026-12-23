@@ -15,7 +15,7 @@ export default function AccessPage() {
 
     const { accessType, setInvited } = useAccess();
     const { setLobbyCode } = useLobby();
-    const { user, loading, waiting, setWaiting } = useAuth();
+    const { user, loading, waiting, setWaiting, wakingUp } = useAuth();
     const { setPopup } = usePopup();
 
     const { lobbyCodeUrl } = useParams();
@@ -64,7 +64,7 @@ export default function AccessPage() {
     }, [loading, lobbyCodeUrl, user]);//quando la useeffect ha finito so se user esiste o no (se l'utente entra tramite cookie)
 
     //Finché la useEffect di AuthContext non ha finito mostro un loader
-    if (loading) return <Loader />;
+    if (loading || wakingUp) return <Loader />;
 
 
 

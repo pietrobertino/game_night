@@ -90,7 +90,6 @@ export default function AccessForm({ children }) {
 
         api.post(url, data)
             .then(response => {
-                console.log(response.data);
                 // salvo l'utente e collego il socket (il cookie ora esiste)
                 login(response.data);
 

@@ -29,7 +29,7 @@ export default function ImpostorScreen() {
                     <>
                         <h2 className="game-page__title pb-3">Il tuo ruolo:</h2>
                         <article className="role-card">
-                            <img className="role-card__image" src={gameData.role} alt={gameData.role} />
+                            <img className="role-card__image" src={`/games/impostor/${gameData.role}.svg`} alt={gameData.role} />
                             <h3 className="role-card__name">{gameData.role}</h3>
                         </article>
 
