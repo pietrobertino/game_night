@@ -32,15 +32,9 @@ export default function PreGamePage() {
         //chiamata per ottenere le informazioni del gioco
         api.get(`/games/${gameSlug}`)
             .then(res => {
-                const data = Array.isArray(res.data) ? res.data[0] : res.data;
-                setGameInfo(data ?? null);
+                setGameInfo(res.data);
             })
             .catch(err => console.error(err));
-
-        return () => {
-            //pulisco il game info se esco dalla pagina o cambio gioco
-            setGameInfo({});
-        }
     }, [gameSlug]);
 
 
@@ -54,6 +48,12 @@ export default function PreGamePage() {
     //funzione per iniziare il gioco
     function startGame() {
         api.post(`/games/${lobbyCode}/start/${gameSlug}`, gameSettings)
+            .then(
+        )
+            .catch(
+        )
+
+
     }
 
 

@@ -19,9 +19,7 @@ export default function InviteButton() {
         if (navigator.share) {
             try {
                 await navigator.share(shareData);
-                console.log('Contenuto condiviso con successo!');
             } catch (error) {
-                console.log('Errore o condivisione annullata:', error);
             }
         } else {
             // 2. Fallback per i browser che non la supportano (es. vecchi PC)

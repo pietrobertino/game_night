@@ -30,7 +30,11 @@ export default function HomeBanner() {
 
         //se la searchbar era gia visibile allora la stiamo chiudendo, quindi cancelliamo la ricerca
         if (showSearch) {
-            setSearchParams(prev => prev.delete('search'));
+            setSearchParams(prev => {
+                const next = new URLSearchParams(prev);
+                next.delete('search');
+                return next;
+            });
             setSearch('');
             setShowSearch(false);
             return

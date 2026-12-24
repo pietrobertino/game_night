@@ -32,7 +32,7 @@ export default function AccessPage() {
             if (user) {
                 // se sono già in una lobby, vengo rimandato alla home
                 if (user?.lobby_code) {
-                    setPopup('Bro fai già parte di una lobby');
+                    setPopup('Sei stato riconnesso alla lobby');
                     navigate('/home');
                     return;
                 }

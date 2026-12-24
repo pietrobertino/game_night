@@ -98,7 +98,6 @@ export default function AccessForm({ children }) {
                     //invio la richiesta di accesso alla lobby
                     api.post(`/lobbys/${lobbyCode}/players`)
                         .then(res => {
-                            console.log(res.data.message)
                         })
                         .catch(err => console.error(err.response?.data?.message))
                     //viene mandato alla pagina di accesso con la schermata di attesa

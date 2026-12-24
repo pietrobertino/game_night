@@ -73,7 +73,7 @@ const show = (req, res) => {
             message: 'Database error'
         });
 
-        res.json(result.rows);
+        res.json(result.rows[0]);
 
     })
 }
@@ -185,6 +185,7 @@ const startGame = (req, res) => {
 
                                 //avviso tutti i giocatori che la partita è iniziata
                                 io.to(`lobby_${lobby.id}`).emit('game_started', { gameSlug });
+                                console.log(gameSlug);
                                 res.json({ message: 'Partita avviata' });
                             });
                         }

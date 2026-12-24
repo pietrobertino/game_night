@@ -18,9 +18,6 @@ export default function AppHeader() {
     //setto la destinazione associata al tasto lobby (o ti rimanda indietro oppure ti porta alla pagina della lobby)
     const destination = isAlreadyThere ? (location.state?.from?.pathname || '/home') : targetPath;
 
-
-
-
     return (
 
         <header className="app-header">
@@ -29,10 +26,10 @@ export default function AppHeader() {
 
                     {
                         (location.pathname !== '/home' && !location.pathname.startsWith('/games')) ?
-                            <Link onClick={() => navigate(-1)} className="app-header__logo d-flex align-items-center gap-2">
+                            <a onClick={() => { isAlreadyThere ? navigate(-1) : navigate('/home') }} className="app-header__logo d-flex align-items-center gap-2">
                                 <ChevronLeft />
                                 <img src={logo} alt="Game Night" />
-                            </Link>
+                            </a>
                             :
                             <span className="app-header__logo">
                                 <img src={logo} alt="Game Night" />
