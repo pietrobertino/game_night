@@ -7,20 +7,20 @@ module.exports = {
         let withHint = true;
         let categories = ['cibo', 'luoghi', 'persone', 'personaggi', 'animali', 'oggetti', 'videogiochi', 'meme'];
 
-        for (const rule of rules) {
-            switch (rule.key) {
-                case 'impostorCount':
-                    impostorCount = Number(rule?.value);
-                    break;
-                case 'hint':
-                    withHint = rule?.value;
-                    break;
-                case 'categories':
-                    categories = rule?.list.map(category => { if (category?.value) return category.key })
-                    break;
-            }
+        // for (const rule of rules) {
+        //     switch (rule.key) {
+        //         case 'impostorCount':
+        //             impostorCount = Number(rule?.value);
+        //             break;
+        //         case 'hint':
+        //             withHint = rule?.value;
+        //             break;
+        //         case 'categories':
+        //             categories = rule?.list.map(category => { if (category?.value) return category.key })
+        //             break;
+        //     }
 
-        }
+        // }
 
         // //verifico che il numero di impostori sia meno della metà dei giocatori
         // if (impostorCount > players.length / 2) {

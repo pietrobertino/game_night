@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePopup } from "../contexts/PopupContext";
 import { socket } from "../socket";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -12,27 +12,40 @@ export default function GameSocketListener() {
 
     const { setPopup } = usePopup();
 
-    const { setGameData, setGameChanges, setInGame, inGame } = useGame();
+    const { setGameData, setGameChanges } = useGame();
     const { loading, user } = useAuth();
+
 
     //all'avvio del listener controllo se sono in gioco e ne recupero i dati (permanenza dei dati anche ad esempio al refresh)
     useEffect(() => {
         //se non sono in gioco non ho dati da recuperare
         if (loading || user?.global_status !== 'IN_GIOCO') return;
         //altrimenti setto i dati e rispedisco l'utente alla gamePage
-        setInGame(true);
         setGameData(user.game_data);
         navigate(`/games/${user.game_slug}`);
     }, [loading]);
 
-    //mentre sono in gioco non posso andare su altre pagine (apparte pagina della lobby)
-    useEffect(() => {
-        if (loading) return;
-        const onPermittedRoutes = location.pathname === '/lobby' || location.pathname === `/games/${user?.game_slug}`;
-        if (inGame && !onPermittedRoutes) {
-            navigate(`/games/${user.game_slug}`)
-        }
-    }, [loading, location.pathname])
+    // //vincolo le rotte del sito
+    // useEffect(() => {
+    //     //aspetto che il caricamento dei dati dell'utente finisca
+    //     if (loading) return;
+    //     //Se sono in gioco posso vedere solo la pagina della lobby o quella di gioco, altrimenti vengo reindirizzato alla pagina di gioco
+    //     if (isInGame) {
+    //         const onPermittedRoutes = location.pathname === '/lobby' || location.pathname === `/games/${gameInfo.game_slug}`;
+    //         if (!onPermittedRoutes) {
+    //             navigate(`/games/${gameInfo.game_slug}`);
+    //             setPopup('Stai giocando, resta sulla pagina di gioco');
+    //         }
+    //     }
+    //     //Se invece non sono in gioco non posso accedere alla gamePage
+    //     else {
+    //         const notPermittedRoute = location.pathname.startsWith('/games/');
+    //         if (notPermittedRoute) {
+    //             navigate(`/home`);
+    //             setPopup('Avvia un gioco se vuoi accedere alla pagina di gioco');
+    //         }
+    //     }
+    // }, [loading, location.pathname])
 
 
     //useEffect per gli eventi di gioco
@@ -40,12 +53,10 @@ export default function GameSocketListener() {
 
         const onGameStarted = ({ gameSlug }) => {
             navigate(`/games/${gameSlug}`);
-            setInGame(true);
         }
 
         const onGameFinished = ({ gameSlug }) => {
             setPopup('Il gioco è finito');
-            setInGame(false);
             setGameData({});
             navigate(`/rules/${gameSlug}`);
         }

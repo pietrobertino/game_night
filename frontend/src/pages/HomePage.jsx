@@ -6,6 +6,7 @@ import { useEffect, useState } from "react"
 import SearchBar from "../components/SearchBar"
 import { useSearch } from "../contexts/SearchContext"
 import Loader from '../components/Loader'
+import { useGame } from "../contexts/GameContext"
 
 export default function HomePage() {
 
@@ -13,6 +14,7 @@ export default function HomePage() {
 
     const { debouncedSearch, showFavs, showSearch } = useSearch();
 
+    const { setGameInfo } = useGame();
 
 
     // Chiamata API con protezione contro le race condition 
@@ -40,6 +42,11 @@ export default function HomePage() {
             controller.abort();
         };
     }, [showFavs, debouncedSearch]);
+
+    useEffect(() => {
+        //quando arrivo alla home page sicuramente non sono in gioco, quindi pulisco gameInfo
+        setGameInfo({});
+    }, [])
 
     return (
         <div className=" home-page">
