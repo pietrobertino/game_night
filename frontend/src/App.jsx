@@ -26,9 +26,9 @@ function App() {
       <AccessContextProvider>
         <PopupContextProvider>
           <LobbyContextProvider>
-            <GameContextProvider>
-              <ApprovalContextProvider>
-                <BrowserRouter>
+            <ApprovalContextProvider>
+              <BrowserRouter>
+                <GameContextProvider>
                   <SearchContextProvider>
                     <LobbySocketListener />
                     <GameSocketListener />
@@ -45,9 +45,9 @@ function App() {
                       <Route path="*" element={<Page404 />} />
                     </Routes>
                   </SearchContextProvider>
-                </BrowserRouter>
-              </ApprovalContextProvider>
-            </GameContextProvider>
+                </GameContextProvider>
+              </BrowserRouter>
+            </ApprovalContextProvider>
           </LobbyContextProvider>
         </PopupContextProvider>
       </AccessContextProvider>
