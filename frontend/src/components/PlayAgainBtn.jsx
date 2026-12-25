@@ -14,7 +14,6 @@ export default function PlayAgainBtn() {
 
     function playAgain() {
         api.post(`/games/${lobbyCode}/start/${gameSlug}`, gameSettings)
-            .then(() => setPopup('Nuova partita iniziata'))
             .catch(() => setPopup('Errore nell\'avvio della nuova partita'))
     }
 
