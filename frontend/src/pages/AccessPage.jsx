@@ -64,9 +64,7 @@ export default function AccessPage() {
     }, [loading, lobbyCodeUrl, user]);//quando la useeffect ha finito so se user esiste o no (se l'utente entra tramite cookie)
 
     //Finché la useEffect di AuthContext non ha finito mostro un loader
-    if (loading || wakingUp) return <Loader />;
-
-
+    if (loading || wakingUp) return (<Loader />)
 
     return (
         <>
