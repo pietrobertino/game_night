@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import api from '../api';
 import { socket } from '../socket';
+import Loader from '../components/Loader';
 
 const AuthContext = createContext();
 
@@ -90,7 +91,7 @@ export function AuthProvider({ children }) {
 
     return (
         <AuthContext.Provider value={{ user, wakingUp, loading, login, logout, setUser, favs, setFavs, waiting, setWaiting }}>
-            {children}
+            {(loading || wakingUp) ? <Loader wakingUp={wakingUp} /> : children}
         </AuthContext.Provider>
     );
 }

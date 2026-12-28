@@ -57,25 +57,6 @@ export function GameContextProvider({ children }) {
         }
     }, [loading]);
 
-
-    // //quando cambia la variabile inGame (finisce o inizia un gioco) vengo reindirizzato alla pagina giusta
-    // useEffect(() => {
-    //     //aspetto che vengano caricati i primi dati e potenzialmente aggiornato inGame
-    //     if (loading) return;
-    //     //per sicurezza aspetto un attimo prima di attuare la funzione, per essere certo che i dati siano presenti e non cadere in un loop di navigate
-    //     setTimeout(() => {
-    //         //se sono in game al refresh o al caricamento, vengo spedito alla pagina di gioco
-    //         if (inGame) navigate(`/games/${gameInfo.game_slug}`);
-    //         //se non sono in gioco vengo spedito o alla pregame page (se stavo giocando prima => ci sono le gameInfo) altrimenti non faccio nulla (perché siamo al primo render dell'applicazione)
-    //         else {
-    //             gameInfo?.game_slug && navigate(`/rules/${gameInfo.game_slug}`);
-    //         }
-    //     }, 100)
-
-    // }, [loading, inGame])
-
-
-
     return (
         <GameContext.Provider value={{ gameFields, gameSettings, setGameSettings, gameData, setGameData, gameInfo, setGameInfo, gameChanges, setGameChanges, inGame, setInGame }}>
             {children}
