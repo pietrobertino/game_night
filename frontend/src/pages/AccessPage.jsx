@@ -14,7 +14,7 @@ import GenericPopup from "../components/GenericPopup";
 export default function AccessPage() {
 
     const { accessType, setInvited } = useAccess();
-    const { setLobbyCode } = useLobby();
+    const { setLobbyCode, adminNick } = useLobby();
     const { user, loading, waiting, setWaiting, wakingUp } = useAuth();
     const { setPopup } = usePopup();
 
@@ -71,7 +71,7 @@ export default function AccessPage() {
             <GenericPopup />
             {waiting ?
 
-                <WaitingScreen />
+                <WaitingScreen code={lobbyCodeUrl} admin={adminNick} />
                 :
                 <main className="access-page">
                     <img className="access-page__logo" src={logo} alt="Game Night" />

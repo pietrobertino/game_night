@@ -785,7 +785,7 @@ a:hover {
     color: var(--gn-text);
     font-family: var(--gn-font-body);
     font-weight: 500;
-    font-size: 14px;
+    font-size: 16px;
     outline: none;
 }
 
@@ -1113,7 +1113,7 @@ a:hover {
     color: var(--gn-bg);
     font-family: var(--gn-font-body);
     font-weight: 500;
-    font-size: 14px;
+    font-size: 16px;
     outline: none;
 }
 
@@ -1231,7 +1231,7 @@ body::-webkit-scrollbar {
     color: var(--gn-text);
     font-family: var(--gn-font-body);
     font-weight: 700;
-    font-size: 14px;
+    font-size: 16px;
     text-transform: uppercase;
 }
 
@@ -1277,7 +1277,7 @@ body::-webkit-scrollbar {
     color: var(--gn-text);
     font-family: var(--gn-font-body);
     font-weight: 500;
-    font-size: 14px;
+    font-size: 16px;
     outline: none;
 }
 
@@ -1318,4 +1318,22 @@ body::-webkit-scrollbar {
     justify-content: center;
     align-items: center;
     min-height: 60vh;
+    flex-direction: column;
+}
+
+.coming-soon-title {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 40vh;
+    color: var(--gn-accent);
+}
+
+.waiting-screen {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: var(--gn-accent);
+    flex-direction: column;
 }

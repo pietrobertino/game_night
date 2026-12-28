@@ -71,7 +71,7 @@ const show = (req, res) => {
 
     const { lobbyCode } = req.params;
 
-    const showSql = `SELECT * FROM lobbys WHERE lobby_code = $1`;
+    const showSql = `SELECT l.id, l.lobby_code, l.admin_id, l.global_status, l.current_game_id, u.nickname FROM lobbys l LEFT JOIN users u ON u.id = l.admin_id WHERE l.lobby_code = $1`;
     db.query(showSql, [lobbyCode], (err, result) => {
         if (err) return res.status(500).json({ error: 'Internal database error' });
         if (result.rows.length === 0) return res.status(404).json({ error: 'Not Found', message: `no existing lobby with code ${lobbyCode}` });

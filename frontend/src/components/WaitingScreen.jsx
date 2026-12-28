@@ -1,5 +1,11 @@
-export default function WaitingScreen() {
+import Loader from './Loader';
+
+export default function WaitingScreen({ code, admin }) {
+
     return (
-        <h1>In attesa che l'host della lobby accetti la tua richiesta</h1>
+        <div className="waiting-screen">
+            <h2>In attesa che {admin} ti accetti nella sua lobby ({code})</h2>
+            <Loader />
+        </div>
     )
 }

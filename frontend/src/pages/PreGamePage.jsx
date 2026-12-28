@@ -11,13 +11,13 @@ import LobbyBanner from '../components/LobbyBanner';
 
 export default function PreGamePage() {
 
-    const { admin, lobbyCode } = useLobby();
+    const { admin, lobbyCode, playerCount } = useLobby();
     const { gameFields, gameSettings, setGameSettings, gameInfo, setGameInfo } = useGame();
 
     const { gameSlug } = useParams();
 
     //variabile per sapere se l'utente può avviare una partita
-    const permitted = (admin && lobbyCode);
+    const permitted = (admin && lobbyCode && playerCount >= gameInfo?.min_players);
 
     //variabili per la personalizzazione del gioco
     const [showSettings, setShowSettings] = useState(false);
@@ -77,42 +77,59 @@ export default function PreGamePage() {
                 </p>
             </section>
 
-            <section>
-                <div className="pregame-page__rules-head">
-                    <h2 className="pregame-page__title">Regole</h2>
+            {
+                gameInfo.game_status === 'ready' ?
+                    <section>
+                        <div className="pregame-page__rules-head">
+                            <h2 className="pregame-page__title">Regole</h2>
+                            <button
+                                type="button"
+                                className="pregame-page__edit"
+                                onClick={() => setShowSettings(true)}
+                                aria-label="Modifica impostazioni"
+                            >
+                                <Pencil />
+                            </button>
+                        </div>
+
+                        <p className="pregame-page__rules">{gameInfo.description}</p>
+
+                    </section>
+                    :
+                    <div className="coming-soon-title">
+                        <h1 >COMING SOON...</h1>
+                    </div>
+            }
+
+
+            {
+                //se il gioco è pronto mostro il pulsante gioca
+                gameInfo.game_status === 'ready' &&
+
+                <div className="pregame-page__cta-bar">
                     <button
                         type="button"
-                        className="pregame-page__edit"
-                        onClick={() => setShowSettings(true)}
-                        aria-label="Modifica impostazioni"
+                        className="btn-pill btn-pill--orange pregame-page__play"
+                        disabled={!permitted}
+                        onClick={startGame}
                     >
-                        <Pencil />
+                        Gioca
                     </button>
+
+                    {!permitted && (
+                        <div className="pregame-page__play__message">
+                            {!lobbyCode
+                                ? "Entra in una lobby per giocare"
+                                :
+                                !admin ?
+                                    "Solo l'host può avviare una partita"
+                                    :
+                                    "Numero insufficiente di giocatori"
+                            }
+                        </div>
+                    )}
                 </div>
-
-                <p className="pregame-page__rules">{gameInfo.description}</p>
-
-            </section>
-
-
-            <div className="pregame-page__cta-bar">
-                <button
-                    type="button"
-                    className="btn-pill btn-pill--orange pregame-page__play"
-                    disabled={!permitted}
-                    onClick={startGame}
-                >
-                    Gioca
-                </button>
-
-                {!permitted && (
-                    <div className="pregame-page__play__message">
-                        {!lobbyCode
-                            ? "Entra in una lobby per giocare"
-                            : "Solo l'host può avviare una partita"}
-                    </div>
-                )}
-            </div>
+            }
 
 
             {showSettings && (
