@@ -2,12 +2,13 @@ import { useEffect } from "react";
 import { usePopup } from "../contexts/PopupContext";
 import { socket } from "../socket";
 import { useGame } from "../contexts/GameContext";
+import { useNavigate } from "react-router-dom";
 
 export default function GameSocketListener() {
 
+    const navigate = useNavigate();
 
     const { setPopup } = usePopup();
-
     const { setGameData, setGameChanges, setInGame } = useGame();
 
 
@@ -17,12 +18,14 @@ export default function GameSocketListener() {
         const onGameStarted = ({ gameSlug }) => {
             setPopup('Nuova partita iniziata');
             setInGame(true);
+            navigate(`/games/${gameSlug}`);
         }
 
         const onGameFinished = ({ gameSlug }) => {
             setPopup('Il gioco è finito');
             setGameData({});
             setInGame(false);
+            navigate(`/rules/${gameSlug}`);
         }
 
         const onGetData = ({ data }) => {
