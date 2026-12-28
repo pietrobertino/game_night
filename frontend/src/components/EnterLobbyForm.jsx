@@ -1,9 +1,12 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom";
 import api from "../api";
+import { useLobby } from "../contexts/LobbyContext";
 
 
 export default function EnterLobbyForm({ setEnterLobby }) {
+
+    const { setAdminNick } = useLobby();
 
     const [code, setCode] = useState('');
     const navigate = useNavigate();
@@ -29,7 +32,9 @@ export default function EnterLobbyForm({ setEnterLobby }) {
         e.preventDefault();
         //verifico che la lobby esista, altrimenti messaggio di errore
         api.get(`/lobbys/${code}`)
-            .then(() => {
+            .then((res) => {
+                setAdminNick(res.data.nickname);
+                console.log(res.data.nickname)
                 navigate(`/join/${code}`);
             })
             .catch(err => {

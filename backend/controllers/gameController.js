@@ -18,7 +18,8 @@ const index = (req, res) => {
          g.game_image,
          g.game_background,
          g.min_players
-         FROM games g`;
+         FROM games g
+         ORDER BY id`;
 
     //se la ricerca chiede solo i preferiti allora la restringo a quelli
     if (showFavs) {
@@ -62,7 +63,8 @@ const show = (req, res) => {
          game_image,
          game_background,
          min_players,
-         max_players
+         max_players,
+         game_status
          FROM games
          WHERE game_slug = $1`;
 
@@ -158,7 +160,7 @@ const startGame = (req, res) => {
         if (lobby.admin_id !== id) return res.status(403).json({ error: 'Forbidden', message: 'Solo l\'admin può dare via al gioco' });
 
         //controllo quale è il gioco e se esiste
-        db.query(`SELECT id FROM games WHERE game_slug = $1`, [gameSlug], (err, gameResults) => {
+        db.query(`SELECT id, min_players FROM games WHERE game_slug = $1`, [gameSlug], (err, gameResults) => {
             if (err) return res.status(500).json({ error: 'Internal Database error' });
 
             const game = games[gameSlug]; // la logica del gioco, dal file games/
@@ -170,6 +172,9 @@ const startGame = (req, res) => {
                 [lobby.id],
                 (err, playersRes) => {
                     if (err) return res.status(500).json({ error: 'Internal Database error' });
+
+                    //se non ci sono abbastanza giocatori non posso avviare il gioco
+                    if (playersRes.rows.length < gameResults.rows[0].min_players) return res.status(422).json({ error: 'Not enough players in the lobby' })
 
                     //aggiorno il current game id della tabella lobby e modifico lo stato della lobby da LOBBY a IN_GIOCO
                     db.query(
