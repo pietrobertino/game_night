@@ -8,6 +8,7 @@ import StopGameBtn from "../components/StopGameBtn";
 import { useGame } from "../contexts/GameContext";
 import { Book } from "react-bootstrap-icons";
 import { useAuth } from "../contexts/AuthContext";
+import Loader from "../components/Loader";
 
 export default function GamePage() {
 
@@ -15,7 +16,7 @@ export default function GamePage() {
     const { gameSlug } = useParams();
 
     const { admin } = useLobby();
-    const { gameInfo, inGame } = useGame();
+    const { gameInfo, inGame, gameData } = useGame();
     const { loading } = useAuth();
 
     const navigate = useNavigate();
@@ -27,6 +28,8 @@ export default function GamePage() {
         //se non sei in gioco non puoi stare nella pagina di gioco
         if (!inGame) navigate('/home');
     }, [loading, gameSlug])
+
+    if (!gameData) return <Loader />
 
     return (
         <div className="game-page">

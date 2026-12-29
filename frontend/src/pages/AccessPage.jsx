@@ -4,7 +4,6 @@ import AccessForm from "../components/AccessForm";
 import { useNavigate, useParams } from "react-router-dom";
 import { useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext";
-import Loader from "../components/Loader";
 import api from "../api";
 import { useLobby } from "../contexts/LobbyContext";
 import { usePopup } from "../contexts/PopupContext";
@@ -15,7 +14,7 @@ export default function AccessPage() {
 
     const { accessType, setInvited } = useAccess();
     const { setLobbyCode, adminNick } = useLobby();
-    const { user, loading, waiting, setWaiting, wakingUp } = useAuth();
+    const { user, loading, waiting, setWaiting } = useAuth();
     const { setPopup } = usePopup();
 
     const { lobbyCodeUrl } = useParams();
@@ -62,9 +61,6 @@ export default function AccessPage() {
         }
         handleLobbyEntry();
     }, [loading, lobbyCodeUrl, user]);//quando la useeffect ha finito so se user esiste o no (se l'utente entra tramite cookie)
-
-    //Finché la useEffect di AuthContext non ha finito mostro un loader
-    if (loading || wakingUp) return (<Loader />)
 
     return (
         <>

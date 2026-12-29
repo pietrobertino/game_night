@@ -49,7 +49,7 @@ export default function LobbySocketListener() {
 
         const onPlayerJoined = ({ userId }) => {
             if (userId === currentUserId) {
-                setPopup('Sei stato accettato in lobby brother');
+                setPopup('Sei stato accettato in lobby');
                 setWaiting(false);
                 navigate('/home');
             }

@@ -62,7 +62,7 @@ export default function HomeBanner() {
             <button aria-label="Cerca" className="btn text-white border-0 home-banner__item" onClick={handleSearch}><Search /></button>
             {
                 user?.account_type === 'guest' ?
-                    <button aria-label="Preferiti" className=" btn text-white  border-0  home-banner__item" onClick={() => { setPopup('Per usare la funzione dei preferiti devi crare un account brother') }}><Star /></button>
+                    <button aria-label="Preferiti" className=" btn text-white  border-0  home-banner__item" onClick={() => { setPopup('Per usare la funzione dei preferiti devi crare un account') }}><Star /></button>
                     :
                     <button aria-label="Preferiti" className=" btn text-white  border-0   home-banner__item" onClick={handleFavsToggle}>{showFavs ? <StarFill /> : <Star />}</button>
             }
