@@ -100,7 +100,7 @@ export default function LobbyPage() {
         };
     }, [lobbyCode, currentUserId]);
 
-    if (lobbyLoading || loading) {
+    if ((lobbyLoading || loading) && lobbyCode !== '') {
         return (
             <div className=" lobby-page">
                 <Loader />

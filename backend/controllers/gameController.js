@@ -18,8 +18,7 @@ const index = (req, res) => {
          g.game_image,
          g.game_background,
          g.min_players
-         FROM games g
-         ORDER BY id`;
+         FROM games g`;
 
     //se la ricerca chiede solo i preferiti allora la restringo a quelli
     if (showFavs) {
@@ -34,6 +33,8 @@ const index = (req, res) => {
         const placeholder = `$${queryParams.length}`;
         sql += showFavs ? ` AND g.title ILIKE ${placeholder}` : ` WHERE g.title ILIKE ${placeholder}`;
     }
+
+    sql += ` ORDER BY g.id`;
 
     db.query(sql, queryParams, (err, result) => {
 
