@@ -80,14 +80,17 @@ export default function PreGamePage() {
                 <section>
                     <div className="pregame-page__rules-head">
                         <h2 className="pregame-page__title">Regole</h2>
-                        <button
-                            type="button"
-                            className="pregame-page__edit"
-                            onClick={() => setShowSettings(true)}
-                            aria-label="Modifica impostazioni"
-                        >
-                            <Pencil />
-                        </button>
+                        {
+                            admin &&
+                            <button
+                                type="button"
+                                className="pregame-page__edit"
+                                onClick={() => setShowSettings(true)}
+                                aria-label="Modifica impostazioni"
+                            >
+                                <Pencil />
+                            </button>
+                        }
                     </div>
 
                     <p className="pregame-page__rules">{gameInfo.description}</p>
