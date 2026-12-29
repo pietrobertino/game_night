@@ -8,7 +8,7 @@ export default function Loader({ wakingUp }) {
     }, []);
 
     return (
-        <div className="loader">
+        <div className={wakingUp ? 'loader container' : 'loader'}>
             {
                 wakingUp &&
                 <h3>In attesa che il server si accenda, potrebbero volerci 30 secondi</h3>
