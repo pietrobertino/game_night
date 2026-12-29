@@ -22,6 +22,7 @@ export default function LobbyPage() {
     const [enterLobby, setEnterLobby] = useState(false);
     const [err, setErr] = useState('');
     const navigate = useNavigate();
+    const [lobbyLoading, setLobbyLoading] = useState(true);
 
     //lista giocatori senza player in attesa e senza il proprio nome
     const [filteredPlayers, setFilteredPlayers] = useState([]);
@@ -69,6 +70,7 @@ export default function LobbyPage() {
                 setWaitingPlayers(res.data.filter(player => player.userId !== user.id && player.admission_status === 'pending'));
                 //aggiorno il player count
                 setPlayerCount(res.data.filter(player => player.admission_status === 'admitted').length);
+                setLobbyLoading(false);
             })
     };
 
@@ -76,7 +78,10 @@ export default function LobbyPage() {
 
         if (lobbyCode) loadPlayers();
 
-        const onChange = () => loadPlayers();
+        const onChange = () => {
+            setLobbyLoading(true);
+            loadPlayers()
+        };
 
         socket.on('player_requested', onChange);
         socket.on('player_status_changed', onChange);
@@ -95,73 +100,75 @@ export default function LobbyPage() {
         };
     }, [lobbyCode, currentUserId]);
 
+    if (lobbyLoading || loading) {
+        return (
+            <div className=" lobby-page">
+                <Loader />
+            </div>
+        )
+    }
+
     return (
         <div className=" lobby-page">
             <QRCodePopup />
-            {loading ?
-                <Loader />
-                :
+
+            {enterLobby ?
+
                 <>
-                    {enterLobby ?
-
-                        <>
-                            <EnterLobbyForm setEnterLobby={setEnterLobby} />
-                        </>
-                        :
-
-                        lobbyCode ?
-                            <>
-                                <div className=" d-flex justify-content-between lobby-info">
-                                    <p className="lobby-info__code">
-                                        Codice lobby: <span>{lobbyCode}</span>
-                                    </p>
-                                    <div className=" d-flex justify-content-between gap-3">
-                                        <button className="btn-pill btn-pill--red" onClick={() => setShowQR(true)}><QrCode /></button>
-                                        <InviteButton />
-                                    </div>
-                                </div>
-
-                                {
-                                    currentGame &&
-                                    <h2 className="lobby-page__title">
-                                        Gioco in corso: <span>{currentGame}</span>
-                                    </h2>
-                                }
-                                <h2 className="lobby-page__title">Lobby</h2>
-                                <LobbyList filteredPlayers={filteredPlayers} loggedPlayer={loggedPlayer} />
-                                {
-                                    (admin && waitingPlayers.length > 0) &&
-                                    <>
-                                        <hr className="lobby-page__divider" />
-                                        <h2 className="lobby-page__title">Giocatori in attesa</h2>
-                                        <WaitingList waitingPlayers={waitingPlayers} />
-                                    </>
-                                }
-                                {
-                                    admin ?
-                                        <>
-                                            <button onClick={() => setAYSPopup({ show: true, message: 'Sei sicuro di voler eliminare la lobby? ', action: () => deleteLobby() })} className="btn-pill btn-pill--red lobby-page__delete">Elimina lobby</button>
-                                        </>
-                                        :
-                                        <>
-                                            <button className="btn-pill btn-pill--red lobby-page__delete" onClick={() => setAYSPopup({ show: true, message: 'Sei sicuro di voler abbandonare la lobby? ', action: () => quitLobby() })}>Esci dalla lobby</button>
-                                        </>
-                                }
-                            </>
-                            :
-                            <div className=" buttons m-3 d-flex justify-content-between align-items-center gap-3 pt-3">
-                                <button className=" btn-pill btn-pill--orange flex-grow-1" onClick={createLobby}>
-                                    Crea Lobby
-                                </button>
-                                <button className=" btn-pill btn-pill--orange flex-grow-1" onClick={() => setEnterLobby(true)}>
-                                    Entra in una lobby
-                                </button>
-                                {err && <div className=" mt-3">Errore: {err}</div>}
-                            </div>
-                    }
+                    <EnterLobbyForm setEnterLobby={setEnterLobby} />
                 </>
-            }
+                :
 
+                lobbyCode ?
+                    <>
+                        <div className=" d-flex justify-content-between lobby-info">
+                            <p className="lobby-info__code">
+                                Codice lobby: <span>{lobbyCode}</span>
+                            </p>
+                            <div className=" d-flex justify-content-between gap-3">
+                                <button className="btn-pill btn-pill--red" onClick={() => setShowQR(true)}><QrCode /></button>
+                                <InviteButton />
+                            </div>
+                        </div>
+
+                        {
+                            currentGame &&
+                            <h2 className="lobby-page__title">
+                                Gioco in corso: <span>{currentGame}</span>
+                            </h2>
+                        }
+                        <h2 className="lobby-page__title">Lobby</h2>
+                        <LobbyList filteredPlayers={filteredPlayers} loggedPlayer={loggedPlayer} />
+                        {
+                            (admin && waitingPlayers.length > 0) &&
+                            <>
+                                <hr className="lobby-page__divider" />
+                                <h2 className="lobby-page__title">Giocatori in attesa</h2>
+                                <WaitingList waitingPlayers={waitingPlayers} />
+                            </>
+                        }
+                        {
+                            admin ?
+                                <>
+                                    <button onClick={() => setAYSPopup({ show: true, message: 'Sei sicuro di voler eliminare la lobby? ', action: () => deleteLobby() })} className="btn-pill btn-pill--red lobby-page__delete">Elimina lobby</button>
+                                </>
+                                :
+                                <>
+                                    <button className="btn-pill btn-pill--red lobby-page__delete" onClick={() => setAYSPopup({ show: true, message: 'Sei sicuro di voler abbandonare la lobby? ', action: () => quitLobby() })}>Esci dalla lobby</button>
+                                </>
+                        }
+                    </>
+                    :
+                    <div className=" buttons m-3 d-flex justify-content-between align-items-center gap-3 pt-3">
+                        <button className=" btn-pill btn-pill--orange flex-grow-1" onClick={createLobby}>
+                            Crea Lobby
+                        </button>
+                        <button className=" btn-pill btn-pill--orange flex-grow-1" onClick={() => setEnterLobby(true)}>
+                            Entra in una lobby
+                        </button>
+                        {err && <div className=" mt-3">Errore: {err}</div>}
+                    </div>
+            }
         </div>
 
     )

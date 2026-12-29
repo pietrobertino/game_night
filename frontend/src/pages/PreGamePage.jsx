@@ -16,6 +16,9 @@ export default function PreGamePage() {
 
     const { gameSlug } = useParams();
 
+    //variabile per gestire il loading dei dati
+    const [infoLoading, setInfoLoading] = useState(true);
+
     //variabile per sapere se l'utente può avviare una partita
     const permitted = (admin && lobbyCode && playerCount >= gameInfo?.min_players);
 
@@ -33,6 +36,7 @@ export default function PreGamePage() {
         api.get(`/games/${gameSlug}`)
             .then(res => {
                 setGameInfo(res.data);
+                setInfoLoading(false);
             })
             .catch(err => console.error(err));
     }, [gameSlug]);
@@ -48,17 +52,11 @@ export default function PreGamePage() {
     //funzione per iniziare il gioco
     function startGame() {
         api.post(`/games/${lobbyCode}/start/${gameSlug}`, gameSettings)
-            .then(
-        )
-            .catch(
-        )
-
-
     }
 
 
 
-    if (!gameInfo) {
+    if (infoLoading) {
         return (
             <div className="pregame-page">
                 <Loader />
@@ -78,27 +76,29 @@ export default function PreGamePage() {
             </section>
 
             {
-                gameInfo.game_status === 'ready' ?
-                    <section>
-                        <div className="pregame-page__rules-head">
-                            <h2 className="pregame-page__title">Regole</h2>
-                            <button
-                                type="button"
-                                className="pregame-page__edit"
-                                onClick={() => setShowSettings(true)}
-                                aria-label="Modifica impostazioni"
-                            >
-                                <Pencil />
-                            </button>
-                        </div>
-
-                        <p className="pregame-page__rules">{gameInfo.description}</p>
-
-                    </section>
-                    :
-                    <div className="coming-soon-title">
-                        <h1 >COMING SOON...</h1>
+                gameInfo.game_status === 'ready' &&
+                <section>
+                    <div className="pregame-page__rules-head">
+                        <h2 className="pregame-page__title">Regole</h2>
+                        <button
+                            type="button"
+                            className="pregame-page__edit"
+                            onClick={() => setShowSettings(true)}
+                            aria-label="Modifica impostazioni"
+                        >
+                            <Pencil />
+                        </button>
                     </div>
+
+                    <p className="pregame-page__rules">{gameInfo.description}</p>
+
+                </section>
+            }
+            {
+                gameInfo.game_status === 'coming_soon' &&
+                <div className="coming-soon-title">
+                    <h1 >COMING SOON...</h1>
+                </div>
             }
 
 

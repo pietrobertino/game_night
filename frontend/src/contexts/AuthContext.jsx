@@ -24,7 +24,7 @@ export function AuthProvider({ children }) {
 
         const checkSession = async () => {
             try {
-                const res = await api.get('/accounts/me');
+                const res = await api.get('/accounts/me', { timeout: 5000 });
                 if (!isMounted) return;
 
                 setFavs(res.data.favs);

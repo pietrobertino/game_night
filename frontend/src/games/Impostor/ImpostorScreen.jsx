@@ -3,13 +3,11 @@ import api from "../../api";
 import GuessAlert from "../../components/GuessAlert";
 import { useGame } from "../../contexts/GameContext"
 import { useLobby } from "../../contexts/LobbyContext";
-import { usePopup } from "../../contexts/PopupContext";
 
 export default function ImpostorScreen() {
 
     const { gameData, gameChanges } = useGame();
     const { lobbyCode } = useLobby();
-    const { setAYSPopup } = usePopup();
     const [change, setChange] = useState('');
 
     //chiamata api per indovinare

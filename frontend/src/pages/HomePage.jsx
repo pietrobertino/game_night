@@ -11,10 +11,12 @@ import { useGame } from "../contexts/GameContext"
 export default function HomePage() {
 
     const [games, setGames] = useState([]);
+    const [homeLoading, setHomeLoading] = useState(true);
 
     const { debouncedSearch, showFavs, showSearch } = useSearch();
 
     const { setGameInfo } = useGame();
+
 
 
     // Chiamata API con protezione contro le race condition 
@@ -26,7 +28,10 @@ export default function HomePage() {
             params: { favourites: showFavs, search: debouncedSearch },
             signal: controller.signal // Passiamo il segnale ad Axios
         })
-            .then(res => setGames(res.data))
+            .then(res => {
+                setGames(res.data);
+                setHomeLoading(false);
+            })
             .catch(err => {
                 // Se l'errore è dovuto all'annullamento della chiamata, lo ignoriamo tranquillamente
                 if (err.name === 'CanceledError' || err.code === 'ERR_CANCELED') {
@@ -55,24 +60,22 @@ export default function HomePage() {
             {!showSearch && <h2 className="home-page__title">Scegli una modalità</h2>}
             <HomeBanner />
             {/* renderizzo le card dei giochi sulla base dei dati estratti dalla api call */}
-            {(games.length === 0)
-                ?
-                <>
-                    {
-                        (!showFavs && !debouncedSearch) ?
-                            <Loader />
-                            :
+            <div className="game-list">
+                {
+                    homeLoading ?
+                        <Loader />
+                        :
+                        games.length === 0 ?
                             <h4 className="text-center search-message">{debouncedSearch ? "Nessun risultato trovato" : "Non hai giochi preferiti"}</h4>
-                    }
-                </>
-                :
-                <div className=" game-list">
-                    {games.map(game => (
+                            :
+                            <>
+                                {games.map(game => (
 
-                        <Gamecard key={game.id} game={game} />
-                    ))}
-                </div>
-            }
+                                    <Gamecard key={game.id} game={game} />
+                                ))}
+                            </>
+                }
+            </div>
         </div>
 
     )
